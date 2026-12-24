@@ -1,0 +1,12 @@
+{
+  "id": "/",
+  "name": "PDFPix – Photo & PDF Studio",
+  "short_name": "PDFPix",
+  "description": "Free browser-based photo compression, resizing and PDF tools.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
