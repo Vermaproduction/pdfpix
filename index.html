@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="EIxsE_XcNfV2Sq1vhxjm_Jh0iEscAmQZ0eJ8VlJ6q3s" />
 <title>Compress Photo to KB, Passport Resize, Sign PDF | Verma Toolkit</title>
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://pdfpix.netlify.app/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="PDFPix">
+<meta property="og:title" content="PDFPix – Free Photo Compressor, Passport Resizer & PDF Tools">
+<meta property="og:description" content="Compress photos to a target KB size, resize passport photos, convert images to PDF and sign PDFs in your browser.">
+<meta property="og:url" content="https://pdfpix.netlify.app/">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="PDFPix – Free Photo & PDF Tools">
+<meta name="twitter:description" content="Free browser-based photo and PDF tools. No sign-up required.">
+<meta name="theme-color" content="#0b0d12"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml">
+
 <meta name="description" content="Free online tool: compress photo to 5KB, 10KB, 50KB, resize to passport size, change ratio, enlarge resolution, convert photos to PDF and sign PDF. Works in your browser, files never leave your phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -63,14 +73,15 @@ canvas#pad{width:100%;height:140px;border:1px solid var(--acc);border-radius:14p
 footer{text-align:center;color:var(--mute);font-size:14px;margin-top:28px;letter-spacing:.08em}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+.install-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 18px}.install-row .go{width:auto;margin:0;padding:10px 16px;font-size:14px}.install-row .hint{margin:0}\n</style>
 </head>
 <body>
 <div class="wrap">
-<p class="brand">&#9670; Verma Toolkit</p>
+<p class="brand">&#9670; PDFPix</p>
 <h1>Photo and PDF studio</h1>
 <p class="sub">Exact-size photos, passport crops, clean PDFs and signatures. Everything runs on your phone.</p>
-<div class="trust"><span>Private</span><span>Free</span><span>No sign-up</span></div>
+<div class="trust"><span>Private processing</span><span>Free to use</span><span>No sign-up</span></div>
+<div class="install-row"><button class="go alt" id="installApp" type="button" hidden>Install PDFPix</button><span class="hint" id="installHint" aria-live="polite"></span></div>
 <nav role="tablist">
 <button role="tab" data-t="c" aria-selected="true">Compress to KB</button>
 <button role="tab" data-t="r" aria-selected="false">Resize and ratio</button>
@@ -347,6 +358,35 @@ pg.drawImage(png,o);
 save(new Blob([await d.save()],{type:'application/pdf'}),sName+'-signed.pdf');
 say('#sm','Signed PDF downloaded (signature on page '+n+').','ok')}catch(x){say('#sm','Could not sign this PDF.','err')}};
 upd();
+
+const requestedTool = new URLSearchParams(location.search).get('tool');
+if (requestedTool && ['c','r','p','s'].includes(requestedTool)) {
+ const target = document.querySelector('nav button[data-t="'+requestedTool+'"]');
+ if (target) target.click();
+}
+let deferredInstallPrompt = null;
+const installButton = document.getElementById('installApp');
+const installHint = document.getElementById('installHint');
+window.addEventListener('beforeinstallprompt', (event) => {
+ event.preventDefault(); deferredInstallPrompt = event;
+ if (installButton) installButton.hidden = false;
+});
+if (installButton) installButton.addEventListener('click', async () => {
+ if (!deferredInstallPrompt) {
+  if (installHint) installHint.textContent = 'Use your browser menu and choose Install app or Add to Home screen.';
+  return;
+ }
+ deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice;
+ deferredInstallPrompt = null; installButton.hidden = true;
+});
+window.addEventListener('appinstalled', () => {
+ if (installButton) installButton.hidden = true;
+ if (installHint) installHint.textContent = 'PDFPix is installed.';
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+ window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+
 </script>
 </body>
 </html>
